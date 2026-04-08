@@ -15,7 +15,7 @@ export default function Nav() {
 
   return (
     <nav className="border-b border-zinc-200 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-      <div className="mx-auto max-w-3xl flex items-center justify-between px-6 py-4">
+      <div className="mx-auto max-w-5xl flex items-center justify-between px-6 py-4">
         <Link href="/" className="text-xl font-bold tracking-tight text-zinc-900">
           DayFlow
         </Link>

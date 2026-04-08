@@ -4,8 +4,8 @@ import Link from "next/link";
 import { use } from "react";
 import { useDayFlow } from "@/context/DayFlowContext";
 import TaskItem from "@/components/TaskItem";
-import ScheduleItem from "@/components/ScheduleItem";
 import NoteCard from "@/components/NoteCard";
+import TimelineView from "@/components/TimelineView";
 
 function formatDisplayDate(dateStr: string) {
   const date = new Date(dateStr + "T00:00:00");
@@ -100,22 +100,8 @@ export default function DayPage({ params }: { params: Promise<{ date: string }> 
         </span>
       </div>
 
-      {/* Schedule */}
-      <section>
-        <h2 className="text-lg font-semibold text-zinc-800 mb-3">Schedule</h2>
-        {schedule.length === 0 ? (
-          <p className="text-sm text-zinc-400 bg-white rounded-xl p-6 text-center border border-zinc-100">
-            No events.{" "}
-            <Link href={`/add?type=schedule`} className="text-violet-600 hover:underline">Add one?</Link>
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {schedule.map((entry) => (
-              <ScheduleItem key={entry.id} entry={entry} />
-            ))}
-          </div>
-        )}
-      </section>
+      {/* Timeline */}
+      <TimelineView date={date} />
 
       {/* Tasks */}
       <section>

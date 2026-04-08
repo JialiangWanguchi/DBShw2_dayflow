@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useDayFlow } from "@/context/DayFlowContext";
 import TaskItem from "@/components/TaskItem";
-import ScheduleItem from "@/components/ScheduleItem";
 import NoteCard from "@/components/NoteCard";
+import TimelineView from "@/components/TimelineView";
 
 function getToday() {
   return new Date().toISOString().split("T")[0];
@@ -16,8 +16,14 @@ function formatDisplayDate(dateStr: string) {
     weekday: "long",
     month: "long",
     day: "numeric",
-    year: "numeric",
   });
+}
+
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
 }
 
 export default function HomePage() {
@@ -29,93 +35,102 @@ export default function HomePage() {
   const schedule = getScheduleForDate(today);
 
   const completedCount = tasks.filter((t) => t.completed).length;
+  const pendingTasks = tasks.filter((t) => !t.completed);
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-zinc-900 tracking-tight">Today</h1>
-        <p className="text-zinc-500 mt-1">{formatDisplayDate(today)}</p>
+      {/* Compact header */}
+      <div className="flex items-end justify-between">
+        <div>
+          <p className="text-sm text-zinc-400 font-medium">{getGreeting()}</p>
+          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight mt-0.5">
+            {formatDisplayDate(today)}
+          </h1>
+        </div>
+        <Link
+          href={`/day/${today}`}
+          className="text-sm text-violet-600 hover:text-violet-700 font-medium"
+        >
+          Full day view &rarr;
+        </Link>
       </div>
 
-      {/* Quick stats */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="rounded-xl bg-white p-4 shadow-sm border border-zinc-100 text-center">
-          <p className="text-2xl font-bold text-zinc-900">{tasks.length}</p>
-          <p className="text-xs text-zinc-500 mt-1">Tasks</p>
-        </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm border border-zinc-100 text-center">
-          <p className="text-2xl font-bold text-emerald-600">{completedCount}</p>
-          <p className="text-xs text-zinc-500 mt-1">Done</p>
-        </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm border border-zinc-100 text-center">
-          <p className="text-2xl font-bold text-violet-600">{schedule.length}</p>
-          <p className="text-xs text-zinc-500 mt-1">Events</p>
-        </div>
-      </div>
+      {/* TIMELINE — primary visual element */}
+      <TimelineView date={today} />
 
-      {/* Schedule */}
+      {/* Tasks section */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-zinc-800">Schedule</h2>
-          <Link href="/add?type=schedule" className="text-sm text-violet-600 hover:text-violet-700 font-medium">
-            + Add event
-          </Link>
-        </div>
-        {schedule.length === 0 ? (
-          <p className="text-sm text-zinc-400 bg-white rounded-xl p-6 text-center border border-zinc-100">
-            No events scheduled for today.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {schedule.map((entry) => (
-              <ScheduleItem key={entry.id} entry={entry} />
-            ))}
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg font-semibold text-zinc-800">Tasks</h2>
+            {tasks.length > 0 && (
+              <span className="text-xs font-medium text-zinc-400 bg-zinc-100 px-2 py-0.5 rounded-full">
+                {completedCount}/{tasks.length} done
+              </span>
+            )}
           </div>
-        )}
-      </section>
-
-      {/* Tasks */}
-      <section>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-zinc-800">Tasks</h2>
           <Link href="/add?type=task" className="text-sm text-violet-600 hover:text-violet-700 font-medium">
-            + Add task
+            + Add
           </Link>
         </div>
         {tasks.length === 0 ? (
           <p className="text-sm text-zinc-400 bg-white rounded-xl p-6 text-center border border-zinc-100">
-            No tasks for today. <Link href="/add?type=task" className="text-violet-600 hover:underline">Add one?</Link>
+            No tasks for today.{" "}
+            <Link href="/add?type=task" className="text-violet-600 hover:underline">Add one?</Link>
           </p>
         ) : (
           <div className="space-y-2">
-            {tasks.map((task) => (
+            {/* Show pending first, then completed */}
+            {pendingTasks.map((task) => (
+              <TaskItem key={task.id} task={task} />
+            ))}
+            {tasks.filter((t) => t.completed).map((task) => (
               <TaskItem key={task.id} task={task} />
             ))}
           </div>
         )}
       </section>
 
-      {/* Notes */}
-      <section>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-zinc-800">Notes</h2>
-          <Link href="/add?type=note" className="text-sm text-violet-600 hover:text-violet-700 font-medium">
-            + Add note
-          </Link>
+      {/* Quick stats row */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="rounded-xl bg-white p-3 shadow-sm border border-zinc-100 text-center">
+          <p className="text-xl font-bold text-zinc-900">{tasks.length}</p>
+          <p className="text-[11px] text-zinc-500">Tasks</p>
         </div>
-        {notes.length === 0 ? (
-          <p className="text-sm text-zinc-400 bg-white rounded-xl p-6 text-center border border-zinc-100">
-            No notes for today.
-          </p>
-        ) : (
+        <div className="rounded-xl bg-white p-3 shadow-sm border border-zinc-100 text-center">
+          <p className="text-xl font-bold text-emerald-600">{completedCount}</p>
+          <p className="text-[11px] text-zinc-500">Done</p>
+        </div>
+        <div className="rounded-xl bg-white p-3 shadow-sm border border-zinc-100 text-center">
+          <p className="text-xl font-bold text-violet-600">{schedule.length}</p>
+          <p className="text-[11px] text-zinc-500">Events</p>
+        </div>
+      </div>
+
+      {/* Notes */}
+      {notes.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-zinc-800">Notes</h2>
+            <Link href="/add?type=note" className="text-sm text-violet-600 hover:text-violet-700 font-medium">
+              + Add
+            </Link>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {notes.map((note) => (
               <NoteCard key={note.id} note={note} />
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
+
+      {/* Week preview link */}
+      <Link
+        href="/week"
+        className="block rounded-xl bg-zinc-900 p-4 text-center text-sm font-medium text-white hover:bg-zinc-800 transition-colors"
+      >
+        View this week &rarr;
+      </Link>
     </div>
   );
 }

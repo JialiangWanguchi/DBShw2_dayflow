@@ -32,7 +32,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-zinc-50">
         <DayFlowProvider>
           <Nav />
-          <main className="flex-1 mx-auto w-full max-w-3xl px-6 py-8">
+          <main className="flex-1 mx-auto w-full max-w-5xl px-6 py-8">
             {children}
           </main>
         </DayFlowProvider>
